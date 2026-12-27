@@ -114,8 +114,20 @@ function run() {
   for (let li = lines - 1; li >= 0; li--) {
     const s = lineStart[li];
     const l = lineLen[li];
-    // hash
-    let h = hashLine(buf, s, l);
+    let h;
+    if (l <= 64) {
+      h = 0x811c9dc5 >>> 0;
+      for (let i = 0; i < l; i++) {
+        h ^= buf[s + i];
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      h ^= l;
+      h = Math.imul(h, 0x5bd1e995) >>> 0;
+      h ^= h >>> 15;
+      h = h >>> 0;
+    } else {
+      h = hashLine(buf, s, l);
+    }
     // probe
     let slot = h & (tableSize - 1);
     let found = false;
